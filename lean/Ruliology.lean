@@ -827,6 +827,7 @@ public import Ruliology.CellularAutomata.Rule30NoGroupCover
 public import Ruliology.CellularAutomata.Rule30OrderSixWalsh
 public import Ruliology.CellularAutomata.Rule30PeriodicClockFork
 public import Ruliology.CellularAutomata.Rule30LightSpeedQuadraticLowerBound
+public import Ruliology.CellularAutomata.Rule30BorderBarrier
 public import Ruliology.CellularAutomata.Rule30LeftPermutiveShiftNoGo
 public import Ruliology.CellularAutomata.Rule30DynamicalGowersCubes
 public import Ruliology.CellularAutomata.Rule30Y12CenterColumnTransducer
