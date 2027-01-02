@@ -28,6 +28,10 @@ rows of the strip `l, …, r` and of inner cells of the same row.
 * `no_common_stretch`: the pair `G, H` does not show one long stretch at `N + 1` different ticks, if the stretch is at least as long as the last
   of these ticks plus the distance from `lo` to `l`.
 
+**Left diagonals.** If column `i` is eventually periodic, then in every column `k ≤ i` every period of the left diagonals breaks at
+arbitrarily late ticks (`diagonal_breaks`). So if the part of the rows that repeats along the left diagonals with one period stays within a
+fixed distance of a column, that column is not eventually periodic (`not_periodic_of_settled`).
+
 **Proof.** No strip runs on its own (`two_ends`): of `N + 1` ticks two have the same last rows (`same_rows`). If the new cells at both ends are
 decided in the same way after both, two neighboring columns agree, and by left permutivity all cells to the left, until the left edge tells
 the two histories apart (`no_return`). If `H` is eventually periodic, the cells `a + 1, …, b` decide the cell `a`, and each tick later gives one
@@ -388,6 +392,26 @@ right, read `s` ticks later, is not eventually periodic, for all `b ≥ 1` and `
 theorem fold_not_periodic (i : Int) (hc : EventuallyPeriodic fun t => evol x t i) {b s : Nat} (hb : 1 ≤ b) (hs : 1 ≤ s) :
     ¬ EventuallyPeriodic fun t => xor (evol x t (i - b)) (evol x (t + s) (i + b)) :=
   pair_not_periodic hlo hzero i hc (r := 0) hb (by omega)
+
+/-- **Beside a repeating column no left diagonal period lasts.** Let column `i` be eventually periodic. Then in every column `k ≤ i` every
+period `P ≥ 1` of the left diagonals breaks at arbitrarily late ticks. Otherwise column `k - P` would be column `k` read `P` ticks earlier. -/
+theorem diagonal_breaks {i k : Int} (hk : k ≤ i) (hc : EventuallyPeriodic fun t => evol x t i) {P : Nat} (hP : 1 ≤ P) (T : Nat) :
+    ∃ t, T ≤ t ∧ evol x (t + P) (k - P) ≠ evol x t k := by
+  refine Classical.byContradiction fun no => ?_
+  have same : ∀ t, T ≤ t → evol x (t + P) (k - P) = evol x t k := fun t ht => Classical.byContradiction fun d => no ⟨t, ht, d⟩
+  obtain ⟨S, Q, hQ, h⟩ := hc
+  refine not_both_periodic hlo hzero (show k - P < i by omega) P (fun _ => false) (fun y => y 0 k) (fun _ _ _ _ => rfl)
+    (fun _ _ e _ => e 0 hP k (by omega) hk) ⟨⟨S, Q, hQ, fun t ht => ?_⟩, T, 1, Nat.one_pos, fun t ht => ?_⟩
+  · simpa [comb, Nat.add_right_comm] using h (t + P) (by omega)
+  · simp [comb, same t ht, same (t + 1) (by omega)]
+
+/-- If from tick `T` on all cells at least `d` places to the left of column `i` repeat along the left diagonals with one period `P`, then
+column `i` is not eventually periodic. -/
+theorem not_periodic_of_settled (i : Int) {P : Nat} (hP : 1 ≤ P) (d T : Nat)
+    (settled : ∀ t, T ≤ t → ∀ k : Int, k ≤ i - d → evol x (t + P) (k - P) = evol x t k) :
+    ¬ EventuallyPeriodic fun t => evol x t i := fun hc => by
+  obtain ⟨t, ht, h⟩ := diagonal_breaks hlo hzero (show i - d ≤ i by omega) hc hP T
+  exact h (settled t ht _ (Int.le_refl _))
 
 end
 
